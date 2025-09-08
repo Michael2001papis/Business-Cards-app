@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Business Cards - Demo</title>
+    <style>
+      :root{
+        --bg:#0b1020; --panel:#0f1733; --muted:#94a3b8; --text:#e2e8f0;
+        --brand:#4f46e5; --brand-2:#22c55e; --danger:#ef4444; --border:#1f2a44;
+      }
+      *{box-sizing:border-box}
+      body{font-family: Inter, system-ui, Segoe UI, Roboto, Arial; margin:0; background:linear-gradient(180deg,#0b1020,#0a1228); color:var(--text)}
+      header{display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(11,16,32,.8); backdrop-filter:saturate(140%) blur(8px)}
+      .brand{display:flex; align-items:center; gap:10px}
+      .logo{width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); box-shadow:0 6px 18px rgba(79,70,229,.5)}
+      .title{font-weight:700}
+      .container{max-width:1100px; margin:0 auto; padding:24px}
+      .grid{display:grid; grid-template-columns:1.2fr 1fr; gap:24px}
+      @media (max-width: 900px){ .grid{grid-template-columns:1fr} }
+      .panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; box-shadow:0 8px 24px rgba(0,0,0,.25)}
+      body:not(.auth) section.panel:nth-of-type(2){ filter:blur(2px); pointer-events:none; }
+      body:not(.auth) section.panel:nth-of-type(2)::after{ content:"יש להתחבר קודם"; display:block; color:var(--muted); margin-top:8px }
+      h2{margin:0 0 12px 0; font-size:18px}
+      label{display:block; margin:.5rem 0 .35rem; color:var(--muted)}
+      input{width:100%; padding:.65rem .75rem; border:1px solid var(--border); border-radius:10px; background:#0a1228; color:var(--text); outline:none}
+      input:focus{border-color:var(--brand)}
+      .row{display:flex; gap:10px}
+      .btn{margin-top:12px; padding:.65rem 1rem; background:var(--brand); color:#fff; border:0; border-radius:10px; cursor:pointer}
+      .btn.secondary{background:#1e293b}
+      .btn:disabled{opacity:.6; cursor:not-allowed}
+      .note{font-size:12px; color:var(--muted)}
+      .error{color:var(--danger); margin-top:.5rem}
+      pre{background:#0a1228; color:#a7f3d0; padding:.75rem; border-radius:10px; overflow:auto; border:1px solid var(--border)}
+      .cards-grid{display:grid; grid-template-columns: repeat(3, 1fr); gap:12px}
+      @media (max-width: 900px){ .cards-grid{grid-template-columns:1fr 1fr} }
+      @media (max-width: 600px){ .cards-grid{grid-template-columns:1fr} }
+      .card{padding:14px; border-radius:12px; border:1px solid var(--border); background:#0b142d}
+      .card h4{margin:0 0 6px 0}
+      .badge{display:inline-block; font-size:12px; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:2px 8px}
+      .token{display:flex; gap:8px; align-items:center}
+      .token input{font-family: ui-monospace, Menlo, Monaco, Consolas;}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div class="title">Business Cards Demo</div>
+      </div>
+      <div class="note" style="display:flex; align-items:center; gap:12px">
+        <span>API Base: <span id="base">/</span></span>
+        <a href="/copyright.html" class="btn secondary" style="text-decoration:none; padding:.35rem .6rem">זכויות יוצרים</a>
+      </div>
+    </header>
+    <div class="container">
+      <div class="grid">
+        <section class="panel">
+          <h2>התחברות</h2>
+          <form id="loginForm">
+            <label for="username">שם משתמש</label>
+            <input id="username" name="username" type="text" placeholder="michael / zura / lika" required />
+            <label for="password">סיסמה</label>
+            <input id="password" name="password" type="password" placeholder="Aa1234!" required />
+            <div class="row">
+              <button class="btn" id="submitBtn" type="submit">התחבר</button>
+              <button class="btn secondary" id="logoutBtn" type="button">התנתק</button>
+            </div>
+            <div class="note">טיפ: יש לך משתמשי seed: regular/business/admin עם הסיסמה Aa1234!</div>
+            <div id="err" class="error"></div>
+          </form>
+          <h3>טוקן</h3>
+          <div class="token">
+            <input id="tokenBox" readonly placeholder="(לא מחובר)" />
+            <button class="btn secondary" id="copyBtn" type="button">העתק</button>
+          </div>
+          <div style="margin-top:12px">
+            <div class="note" style="margin-bottom:6px">או התחבר עם</div>
+            <div class="row">
+              <button class="btn" id="googleBtn" type="button" style="background:#ea4335">Google</button>
+            </div>
+            <div class="note">כפתור זה מפנה ל־/auth/google (ניתן לממש OAuth מאוחר יותר)</div>
+          </div>
+          <div style="margin-top:12px">
+            <h3>פענוח טוקן</h3>
+            <pre id="claims">(אין נתונים)</pre>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>כרטיסים</h2>
+          <div class="row">
+            <button class="btn" id="loadCards">טען כרטיסים</button>
+            <button class="btn secondary" id="clearCards">נקה</button>
+          </div>
+          <div id="cardsErr" class="error"></div>
+          <div id="cardsGrid" class="cards-grid" style="margin-top:12px"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const base = document.getElementById('base');
+      base.textContent = window.location.origin;
+
+      const tokenKey = 'bc_token';
+      const form = document.getElementById('loginForm');
+      const out = document.getElementById('tokenBox');
+      const err = document.getElementById('err');
+      const btn = document.getElementById('submitBtn');
+      const usernameToEmail = { michael: 'michael@gmail.com', zura: 'zura@gmail.com', lika: 'lika@gmail.com' };
+      const logoutBtn = document.getElementById('logoutBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const claims = document.getElementById('claims');
+
+      const loadBtn = document.getElementById('loadCards');
+      const clearBtn = document.getElementById('clearCards');
+      const cardsGrid = document.getElementById('cardsGrid');
+      const cardsErr = document.getElementById('cardsErr');
+
+      function saveToken(t){ localStorage.setItem(tokenKey, t); out.value = t || ''; renderClaims(t); document.body.classList.add('auth'); }
+      function getToken(){ return localStorage.getItem(tokenKey) || ''; }
+      function clearToken(){ localStorage.removeItem(tokenKey); out.value=''; renderClaims(''); document.body.classList.remove('auth'); }
+      function decodeJwtPayload(token){ try{ const p = token.split('.')[1]; return JSON.parse(atob(p)); }catch{ return null; } }
+      function renderClaims(token){ const p = decodeJwtPayload(token||''); claims.textContent = p ? JSON.stringify(p,null,2) : '(אין נתונים)'; }
+
+      async function apiFetch(path, options={}){
+        const headers = Object.assign({'Content-Type':'application/json'}, options.headers||{});
+        const t = getToken();
+        if (t) headers['Authorization'] = 'Bearer ' + t;
+        const res = await fetch(path, Object.assign({}, options, { headers }));
+        return res;
+      }
+
+      // init
+      (function init(){ const t = getToken(); if (t){ out.value=t; renderClaims(t); document.body.classList.add('auth'); } })();
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.textContent = '';
+        btn.disabled = true;
+        try {
+          const username = document.getElementById('username').value.trim();
+          const email = username.includes('@') ? username : (usernameToEmail[username] || `${username}@gmail.com`);
+          const password = document.getElementById('password').value;
+          const res = await apiFetch('/users/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password })
+          });
+          const text = await res.text();
+          if (!res.ok) { err.textContent = `שגיאה ${res.status}: ${text}`; return; }
+          // ה־API מחזיר מחרוזת טוקן, לא JSON
+          saveToken(text.replace(/\"/g,'').replace(/^"|"$/g,''));
+        } catch (ex) {
+          err.textContent = ex.message || 'שגיאת רשת';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      logoutBtn.addEventListener('click', () => { clearToken(); });
+      copyBtn.addEventListener('click', async () => {
+        try{ await navigator.clipboard.writeText(getToken()||''); copyBtn.textContent='הועתק!'; setTimeout(()=>copyBtn.textContent='העתק',1200);}catch{}
+      });
+
+      // התחברות עם Google (הכנה ל-OAuth)
+      const googleBtn = document.getElementById('googleBtn');
+      googleBtn?.addEventListener('click', () => {
+        window.location.href = '/auth/google';
+      });
+
+      function renderCards(cards){
+        if (!Array.isArray(cards)) { cardsGrid.innerHTML = '<div class="note">אין נתונים</div>'; return; }
+        cardsGrid.innerHTML = cards.map(c => `
+          <div class="card">
+            <div class="badge">#${c.bizNumber ?? '—'}</div>
+            <h4>${(c.title||'ללא כותרת')}</h4>
+            <div class="note">${c.subtitle||''}</div>
+            <div class="note">${c.email||''}</div>
+          </div>
+        `).join('');
+      }
+
+      loadBtn.addEventListener('click', async () => {
+        cardsErr.textContent = '';
+        cardsGrid.innerHTML = '<div class="note">טוען...</div>';
+        try {
+          const res = await apiFetch('/cards');
+          const text = await res.text();
+          if (!res.ok) { cardsErr.textContent = `שגיאה ${res.status}: ${text}`; return; }
+          try { renderCards(JSON.parse(text)); } catch { cardsGrid.innerHTML = `<pre>${text}</pre>`; }
+        } catch (ex) {
+          cardsErr.textContent = ex.message || 'שגיאת רשת';
+        }
+      });
+      clearBtn.addEventListener('click', () => { cardsGrid.innerHTML = '<div class="note">(נוקה)</div>'; });
+    </script>
+  </body>
+  </html>
+
+

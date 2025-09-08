@@ -1,5 +1,6 @@
 const express = require("express");
 const { handleError } = require("../../utils/errorHandler");
+const { auth, requireAdmin, requireBusiness, limitRegion } = require("../../auth/authService");
 const {
   getCards,
   getCard,
@@ -11,7 +12,8 @@ const {
 } = require("../services/cardService");
 const router = express.Router();
 
-router.get("/", async (req, res) => {
+// דוגמה להגבלת אזור: כאן נדרוש התחברות ונגביל לאזור 'ישראל' (אדמין עוקף)
+router.get("/", auth, limitRegion("ישראל"), async (req, res) => {
   try {
     const cards = await getCards();
     return res.send(cards);
@@ -20,9 +22,10 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.get("/my-cards", async (req, res) => {
+// כרטיסי משתמש מחייבים התחברות
+router.get("/my-cards", auth, async (req, res) => {
   try {
-    const userId = 123456;
+    const userId = req.user._id;
     const card = await getMyCards(userId);
     return res.send(card);
   } catch (error) {
@@ -41,7 +44,8 @@ router.get("/:id", async (req, res) => {
 });
 
 /* Create Card */
-router.post("/", async (req, res) => {
+// יצירת כרטיס: משתמש עסקי או אדמין בלבד
+router.post("/", auth, requireBusiness, async (req, res) => {
   try {
     const card = await createCard(req.body);
     return res.status(201).send(card);
@@ -50,7 +54,9 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+// עריכת כרטיס: כאן ניתן להרחיב לבדיקה ש"יוצר הכרטיס" או אדמין בלבד
+// עריכת כרטיס: אדמין בלבד
+router.put("/:id", auth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const card = await updateCard(id, req.body);
@@ -60,10 +66,12 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.patch("/:id", async (req, res) => {
+// לייק לכרטיס: משתמש רשום
+// לייק לכרטיס: משתמש עסקי (או אדמין)
+router.patch("/:id", auth, requireBusiness, async (req, res) => {
   try {
     const { id } = req.params;
-    const userId = "123456";
+    const userId = req.user._id;
     const card = await likeCard(id, userId);
     return res.send(card);
   } catch (error) {
@@ -71,7 +79,8 @@ router.patch("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+// מחיקת כרטיס: יוצר הכרטיס או אדמין (האכיפה נעשית בשכבת הדאטה כבר)
+router.delete("/:id", auth, async (req, res) => {
   try {
     const { id } = req.params;
     const card = await deleteCard(id);

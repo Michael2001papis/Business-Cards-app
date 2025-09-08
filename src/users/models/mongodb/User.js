@@ -5,6 +5,8 @@ const Name = require("./Name");
 
 const schema = new mongoose.Schema({
   name: Name,
+  // אזורי עבודה מורשים למשתמש (למשל: ["ישראל","אמריקה"]) – לשימוש בבקרות הרשאה לפי אזור
+  allowedRegions: { type: [String], default: [] },
   phone: {
     type: String,
     required: true,

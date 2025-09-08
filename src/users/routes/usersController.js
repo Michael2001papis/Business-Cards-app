@@ -62,9 +62,18 @@ router.post("/login", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+// שינוי פרופיל/סיסמה: רק המשתמש עצמו (או אדמין) יכול לעדכן
+router.put("/:id", auth, async (req, res) => {
   try {
     const { id } = req.params;
+    const { _id, isAdmin } = req.user;
+    if (_id !== id && !isAdmin) {
+      return handleError(
+        res,
+        403,
+        "Authorization Error: Must be admin or the same user"
+      );
+    }
     const user = await updateUser(id, req.body);
     return res.send(user);
   } catch (error) {

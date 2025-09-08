@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>זכויות יוצרים</title>
+    <style>
+      body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; margin:0; background:#0b1020; color:#e2e8f0}
+      .wrap{max-width:900px; margin:0 auto; padding:24px}
+      a{color:#93c5fd}
+      .card{background:#0f1733; border:1px solid #1f2a44; border-radius:12px; padding:18px}
+      .btn{display:inline-block; margin-top:10px; background:#1e293b; color:#fff; padding:.5rem .8rem; border-radius:8px; text-decoration:none}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>זכויות יוצרים</h1>
+      <div class="card">
+        <p>כל זכויות היוצרים שמורות למפתח האתר.</p>
+        <p>© <span id="year"></span> Developer. כל הזכויות שמורות.</p>
+        <p>ליצירת קשר: <a href="mailto:developer@example.com">developer@example.com</a></p>
+        <a class="btn" href="/">חזרה לדף הראשי</a>
+      </div>
+    </div>
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+  </html>
+
+

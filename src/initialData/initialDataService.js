@@ -8,30 +8,32 @@ const chalk = require("chalk");
 
 const generateInitialCards = async () => {
   const { cards } = data;
-  cards.forEach(async (card) => {
+  for (let card of cards) {
     try {
       const userId = "6376274068d78742d84f31d2";
       card = await normalizeCard(card, userId);
       await create(card);
-      return;
     } catch (error) {
-      return console.log(chalk.redBright(error.message));
+      console.log(chalk.yellow(`Skipping card seed: ${error.message}`));
     }
-  });
+  }
 };
 
 const generateInitialUsers = async () => {
   const { users } = data;
-  users.forEach(async (user) => {
+  for (let user of users) {
     try {
       user = await normalizeUser(user);
       user.password = generateUserPassword(user.password);
       await createUser(user);
-      return;
     } catch (error) {
-      return console.log(chalk.redBright(error.message));
+      if (error && error.message === "User already registered") {
+        console.log(chalk.yellow("User already registered (skipping)"));
+        continue;
+      }
+      console.log(chalk.redBright(error.message));
     }
-  });
+  }
 };
 
 module.exports = { generateInitialCards, generateInitialUsers };
