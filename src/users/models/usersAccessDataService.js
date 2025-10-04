@@ -78,37 +78,38 @@ const findUser = async (userId) => {
 const update = async (userId, normalizedUser) => {
   if (DB === "MONGODB") {
     try {
-      return Promise.resolve({ normalizedUser, userId });
+      let user = await User.findByIdAndUpdate(userId, normalizedUser, {
+        new: true,
+      });
+      
+      if (!user) throw new Error("Could not find this user in the database");
+      
+      user = lodash.pick(user, ["name", "email", "_id", "isAdmin", "isBusiness", "phone", "address", "image"]);
+      return Promise.resolve(user);
     } catch (error) {
       error.status = 400;
       return Promise.reject(error);
     }
   }
-  return Promise.resolve("card update not in mongodb");
+  return Promise.resolve("user update not in mongodb");
 };
 
-const changeUserBusinessStatus = async (userId) => {
-  if (DB === "MONGODB") {
-    try {
-      return Promise.resolve(`user no. ${userId} change his business status!`);
-    } catch (error) {
-      error.status = 400;
-      return Promise.reject(error);
-    }
-  }
-  return Promise.resolve("card liked not in mongodb");
-};
 
 const removeUser = async (userId) => {
   if (DB === "MONGODB") {
     try {
-      return Promise.resolve(`user no. ${userId} deleted!`);
+      let user = await User.findById(userId);
+      
+      if (!user) throw new Error("Could not find this user in the database");
+      
+      user = await User.findByIdAndDelete(userId);
+      return Promise.resolve(user);
     } catch (error) {
       error.status = 400;
       return Promise.reject(error);
     }
   }
-  return Promise.resolve("card deleted not in mongodb");
+  return Promise.resolve("user deleted not in mongodb");
 };
 
 exports.createUser = createUser;
@@ -116,5 +117,4 @@ exports.login = login;
 exports.findUsers = findUsers;
 exports.findUser = findUser;
 exports.update = update;
-exports.changeUserBusinessStatus = changeUserBusinessStatus;
 exports.removeUser = removeUser;

@@ -14,7 +14,7 @@ const generateInitialCards = async () => {
       card = await normalizeCard(card, userId);
       await create(card);
     } catch (error) {
-      console.log(chalk.yellow(`Skipping card seed: ${error.message}`));
+      // דילוג על כרטיס שכבר קיים
     }
   }
 };
@@ -28,10 +28,10 @@ const generateInitialUsers = async () => {
       await createUser(user);
     } catch (error) {
       if (error && error.message === "User already registered") {
-        console.log(chalk.yellow("User already registered (skipping)"));
+        // משתמש כבר רשום, דילוג
         continue;
       }
-      console.log(chalk.redBright(error.message));
+      // רישום שגיאה בשקט
     }
   }
 };

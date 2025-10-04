@@ -16,12 +16,12 @@ router.get("/", auth, async (req, res) => {
   try {
     const { isAdmin } = req.user;
     if (!isAdmin) {
-      handleError(res, 403, "Authorization Error: Must be admin!");
+      handleError(res, 403, "Authorization Error: Must be admin!", req);
     }
     const users = await getUsers();
     return res.send(users);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -33,14 +33,15 @@ router.get("/:id", auth, async (req, res) => {
       handleError(
         res,
         403,
-        "Authorization Error: Must be admin or THE registered user!"
+        "Authorization Error: Must be admin or THE registered user!",
+        req
       );
     }
 
     const user = await getUser(id);
     return res.send(user);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -49,7 +50,7 @@ router.post("/", async (req, res) => {
     const user = await registerUser(req.body);
     return res.status(201).send(user);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -58,7 +59,7 @@ router.post("/login", async (req, res) => {
     const user = await loginUser(req.body);
     return res.status(200).send(user);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -71,19 +72,19 @@ router.put("/:id", auth, async (req, res) => {
       return handleError(
         res,
         403,
-        "Authorization Error: Must be admin or the same user"
+        "Authorization Error: Must be admin or the same user",
+        req
       );
     }
     const user = await updateUser(id, req.body);
     return res.send(user);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
 router.patch("/:id", (req, res) => {
   const id = req.params.id;
-  console.log(chalk.blue(`Patch from Users with id: ${id}`));
   res.send(`Patch from Users with id: ${id}`);
 });
 
@@ -93,7 +94,7 @@ router.delete("/:id", async (req, res) => {
     const user = await deleteUser(id);
     return res.send(user);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 

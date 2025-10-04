@@ -18,7 +18,7 @@ router.get("/", auth, limitRegion("ישראל"), async (req, res) => {
     const cards = await getCards();
     return res.send(cards);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -29,7 +29,7 @@ router.get("/my-cards", auth, async (req, res) => {
     const card = await getMyCards(userId);
     return res.send(card);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -39,18 +39,18 @@ router.get("/:id", async (req, res) => {
     const card = await getCard(id);
     return res.send(card);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
-/* Create Card */
+/* יצירת כרטיס */
 // יצירת כרטיס: משתמש עסקי או אדמין בלבד
 router.post("/", auth, requireBusiness, async (req, res) => {
   try {
     const card = await createCard(req.body);
     return res.status(201).send(card);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -62,7 +62,7 @@ router.put("/:id", auth, requireAdmin, async (req, res) => {
     const card = await updateCard(id, req.body);
     return res.send(card);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -75,7 +75,7 @@ router.patch("/:id", auth, requireBusiness, async (req, res) => {
     const card = await likeCard(id, userId);
     return res.send(card);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 
@@ -83,10 +83,11 @@ router.patch("/:id", auth, requireBusiness, async (req, res) => {
 router.delete("/:id", auth, async (req, res) => {
   try {
     const { id } = req.params;
-    const card = await deleteCard(id);
+    const user = req.user;
+    const card = await deleteCard(id, user);
     return res.send(card);
   } catch (error) {
-    return handleError(res, error.status || 500, error.message);
+    return handleError(res, error.status || 500, error.message, req);
   }
 });
 

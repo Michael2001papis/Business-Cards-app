@@ -11,7 +11,7 @@ const {
   generateInitialUsers,
 } = require("./initialData/initialDataService");
 
-// Middleware - App Level
+// Middleware ברמת האפליקציה
 app.use(cors);
 app.use(logger);
 app.use(express.json());
@@ -19,9 +19,9 @@ app.use(express.text());
 app.use(express.static("./public"));
 app.use(router);
 
-// Error Handler Middleware
+// Middleware לטיפול בשגיאות
 app.use((err, req, res, next) => {
-  handleError(res, err.status || 500, err.message);
+  handleError(res, err.status || 500, err.message, req);
 });
 
 const PORT = config.get("PORT");

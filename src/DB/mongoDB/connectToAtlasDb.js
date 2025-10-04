@@ -1,4 +1,4 @@
-// src/DB/mongoDB/connectToAtlasDb.js
+// חיבור למסד נתונים MongoDB Atlas
 const mongoose = require("mongoose");
 const chalk = require("chalk");
 const config = require("config");

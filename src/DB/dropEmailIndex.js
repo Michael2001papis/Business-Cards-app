@@ -16,12 +16,12 @@ const MONGO_URI =
     const hasEmailIndex = indexes.some((idx) => idx.name === "email_1");
     if (hasEmailIndex) {
       await cards.dropIndex("email_1");
-      console.log(chalk.green("✅ Dropped index email_1 on cards"));
+      console.log(chalk.green("✅ הוסר אינדקס email_1 מהכרטיסים"));
     } else {
-      console.log(chalk.yellow("ℹ️ Index email_1 not found on cards (nothing to drop)"));
+      console.log(chalk.yellow("ℹ️ אינדקס email_1 לא נמצא בכרטיסים (אין מה להסיר)"));
     }
   } catch (err) {
-    console.error(chalk.red("Error dropping index:"), err);
+    console.error(chalk.red("שגיאה בהסרת אינדקס:"), err);
   } finally {
     await mongoose.disconnect();
     process.exit(0);

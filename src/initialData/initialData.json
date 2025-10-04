@@ -6,7 +6,7 @@
       "isAdmin": true,
       "phone": "0508535941",
       "email": "michael@gmail.com",
-      "password": "davinika2001",
+      "password": "Mp123456",
       "allowedRegions": ["ישראל", "אמריקה", "גיאורגיה"],
       "address": {
         "country": "ישראל",
@@ -21,7 +21,7 @@
       "isBusiness": true,
       "phone": "0545820008",
       "email": "zura@gmail.com",
-      "password": "Zu123546",
+      "password": "Zp123456",
       "allowedRegions": ["ישראל", "גיאורגיה"],
       "address": {
         "country": "ישראל",
@@ -44,6 +44,22 @@
         "city": "חולון",
         "street": "רחוב לדוגמה",
         "houseNumber": "5"
+      },
+      "image": { "url": "", "alt": "" }
+    },
+    {
+      "name": { "first": "Admin", "last": "User" },
+      "isBusiness": true,
+      "isAdmin": true,
+      "phone": "0500000000",
+      "email": "admin@gmail.com",
+      "password": "Aa123456",
+      "allowedRegions": ["ישראל", "אמריקה", "גיאורגיה"],
+      "address": {
+        "country": "ישראל",
+        "city": "תל אביב",
+        "street": "רחוב אדמין",
+        "houseNumber": "1"
       },
       "image": { "url": "", "alt": "" }
     }

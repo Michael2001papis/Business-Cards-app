@@ -25,10 +25,10 @@ const auth = (req, res, next) => {
       req.user = userData;
       return next();
     } catch (error) {
-      handleError(res, 401, error.message);
+      handleError(res, 401, error.message, req);
     }
   }
-  return handleError(res, 500, "Use jwt!");
+  return handleError(res, 500, "Use jwt!", req);
 };
 
 exports.auth = auth;
@@ -36,7 +36,7 @@ exports.auth = auth;
  * Middleware בדיקת הרשאת אדמין בלבד
  */
 exports.requireAdmin = (req, res, next) => {
-  if (!req.user?.isAdmin) return handleError(res, 403, "Authorization Error: Admins only");
+  if (!req.user?.isAdmin) return handleError(res, 403, "Authorization Error: Admins only", req);
   next();
 };
 
@@ -45,7 +45,7 @@ exports.requireAdmin = (req, res, next) => {
  */
 exports.requireBusiness = (req, res, next) => {
   if (!req.user?.isBusiness && !req.user?.isAdmin)
-    return handleError(res, 403, "Authorization Error: Business or Admin required");
+    return handleError(res, 403, "Authorization Error: Business or Admin required", req);
   next();
 };
 
@@ -56,7 +56,7 @@ exports.requireBusiness = (req, res, next) => {
 exports.limitRegion = (region) => (req, res, next) => {
   const regions = req.user?.allowedRegions || [];
   if (regions.length && !regions.includes(region) && !req.user?.isAdmin) {
-    return handleError(res, 403, `Authorization Error: region '${region}' is not permitted`);
+    return handleError(res, 403, `Authorization Error: region '${region}' is not permitted`, req);
   }
   next();
 };

@@ -4,7 +4,6 @@ const {
   findUsers,
   findUser,
   update,
-  changeUserBusinessStatus,
   removeUser,
 } = require("../models/usersAccessDataService");
 const {

@@ -1,4 +1,4 @@
-// src/DB/mongoDB/connectLocally.js
+// חיבור מקומי למסד נתונים MongoDB
 const mongoose = require("mongoose");
 const chalk = require("chalk");
 
